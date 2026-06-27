@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工作外深耕儀表板</title>
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --ink: #202124;
+      --muted: #6b6861;
+      --line: #d9d3c8;
+      --paper: #fffdfa;
+      --ai: #2f7d75;
+      --music: #b14e3d;
+      --body: #4e6f9f;
+      --photo: #8a6f2a;
+      --money: #62743d;
+      --shadow: 0 14px 36px rgba(45, 40, 31, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(90deg, rgba(32,33,36,.035) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(0deg, rgba(32,33,36,.035) 1px, transparent 1px) 0 0 / 32px 32px,
+        var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: #aaa195; }
+
+    .app {
+      width: min(1440px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 22px 0 40px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) auto;
+      gap: 18px;
+      align-items: end;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.15;
+      font-weight: 760;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .week-tools {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .week-tools input {
+      height: 38px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 8px;
+      padding: 0 10px;
+      width: 156px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      min-width: 88px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    .tab.active {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+
+    .overview {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: rgba(255,253,250,.86);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bar-stack {
+      display: grid;
+      grid-template-columns: 30fr 25fr 20fr 15fr 10fr;
+      height: 34px;
+      overflow: hidden;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      margin: 16px;
+      background: #eee8df;
+    }
+
+    .bar-stack span {
+      display: block;
+      height: 100%;
+    }
+
+    .ai { --accent: var(--ai); }
+    .music { --accent: var(--music); }
+    .body { --accent: var(--body); }
+    .photo { --accent: var(--photo); }
+    .money { --accent: var(--money); }
+
+    .bar-stack .ai { background: var(--ai); }
+    .bar-stack .music { background: var(--music); }
+    .bar-stack .body { background: var(--body); }
+    .bar-stack .photo { background: var(--photo); }
+    .bar-stack .money { background: var(--money); }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0 16px 16px;
+    }
+
+    .asset {
+      border-left: 5px solid var(--accent);
+      background: #fbfaf7;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 118px;
+    }
+
+    .asset-title {
+      font-weight: 750;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .asset strong {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+
+    .meter {
+      height: 8px;
+      border-radius: 999px;
+      background: #e4ded5;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .meter i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+    }
+
+    .today {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .today textarea, .review textarea, .field input, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 10px 11px;
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .quick-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: 22px 1fr 80px;
+      gap: 10px;
+      align-items: center;
+      min-height: 42px;
+      border-bottom: 1px solid #ece7de;
+    }
+
+    .quick-row:last-child { border-bottom: 0; }
+
+    .quick-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .quick-row input[type="number"] {
+      width: 78px;
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 8px;
+      background: #fff;
+    }
+
+    .module-view {
+      display: none;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 16px;
+    }
+
+    .module-view.active { display: grid; }
+
+    .module-body {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .choice-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    label.choice {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+    }
+
+    label.choice input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .field input { height: 38px; }
+
+    .review {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .review.active { display: grid; }
+
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .score-table th, .score-table td {
+      border-bottom: 1px solid #ece7de;
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    .score-table th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .score-table input {
+      width: 70px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 8px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .primary {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .danger:hover { border-color: #b14e3d; color: #b14e3d; }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: .18s ease;
+      pointer-events: none;
+      font-size: 14px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      header, .overview, .module-view, .review {
+        grid-template-columns: 1fr;
+      }
+
+      .week-tools { justify-content: flex-start; }
+
+      .asset-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100vw - 18px, 1440px);
+        padding-top: 12px;
+      }
+
+      h1 { font-size: 24px; }
+
+      .asset-grid { grid-template-columns: 1fr; }
+
+      .quick-row {
+        grid-template-columns: 22px 1fr;
+      }
+
+      .quick-row input[type="number"] {
+        grid-column: 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>工作外深耕儀表板</h1>
+        <p class="subtitle">AI、音樂、身體、影像、財務，累積離開工作也帶得走的能力。</p>
+      </div>
+      <div class="week-tools">
+        <input id="weekStart" type="date" aria-label="週開始日期">
+        <button id="prevWeek" title="上一週">‹</button>
+        <button id="thisWeek">本週</button>
+        <button id="nextWeek" title="下一週">›</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="主選單">
+      <button class="tab active" data-tab="overview">本週</button>
+      <button class="tab" data-tab="ai">AI</button>
+      <button class="tab" data-tab="music">音樂</button>
+      <button class="tab" data-tab="body">身體</button>
+      <button class="tab" data-tab="photo">影像</button>
+      <button class="tab" data-tab="money">財務</button>
+      <button class="tab" data-tab="review">複盤</button>
+    </nav>
+
+    <section id="overview" class="tab-pane active">
+      <div class="overview">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>比例與完成度</h2>
+            <span class="small" id="weekLabel"></span>
+          </div>
+          <div class="bar-stack" aria-hidden="true">
+            <span class="ai"></span>
+            <span class="music"></span>
+            <span class="body"></span>
+            <span class="photo"></span>
+            <span class="money"></span>
+          </div>
+          <div class="asset-grid" id="assetGrid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>今日行動</h2>
+            <span class="small">完成就打勾</span>
+          </div>
+          <div class="today">
+            <div class="quick-list" id="quickList"></div>
+            <div class="field">
+              <label for="todayNote">今天留下一句紀錄</label>
+              <textarea id="todayNote" data-save="todayNote" placeholder="例：今天 AI 做完一份研究表，音樂練 45 分鐘，健身精神不錯。"></textarea>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="moduleRoot"></section>
+
+    <section id="review" class="review tab-pane">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>五項評分</h2>
+          <span class="small">1-10</span>
+        </div>
+        <div class="module-body">
+          <table class="score-table">
+            <thead>
+              <tr>
+                <th>類別</th>
+                <th>本週做了什麼</th>
+                <th>分數</th>
+              </tr>
+            </thead>
+            <tbody id="scoreRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>週日複盤</h2>
+          <span class="small">下週只留 3-5 件</span>
+        </div>
+        <div class="module-body">
+          <div class="field">
+            <label>本週最有價值的一件事</label>
+            <textarea data-save="bestThing"></textarea>
+          </div>
+          <div class="field">
+            <label>本週最卡的一件事</label>
+            <textarea data-save="stuckThing"></textarea>
+          </div>
+          <div class="field">
+            <label>哪一項失衡了</label>
+            <textarea data-save="imbalance"></textarea>
+          </div>
+          <div class="field">
+            <label>下週最小行動清單</label>
+            <textarea data-save="nextActions" placeholder="1.&#10;2.&#10;3."></textarea>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel" style="margin-top:16px">
+      <div class="toolbar">
+        <button class="primary" id="exportBtn">匯出本週 Markdown</button>
+        <button id="copyBtn">複製摘要</button>
+        <button id="printBtn">列印</button>
+        <button class="danger" id="clearBtn">清空本週</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">已儲存</div>
+
+  <script>
+    const modules = [
+      {
+        id: "ai",
+        title: "AI 使用能力",
+        share: 30,
+        hours: 3,
+        colorClass: "ai",
+        goal: "研究、表格、企劃、內容、複盤、個人系統。",
+        tasks: ["AI 做研究", "AI 做表格", "AI 做企劃", "AI 做內容", "AI 做自我複盤", "AI 建立自己的系統"],
+        outputs: ["研究摘要", "比較表", "企劃草稿", "短影片腳本", "個人複盤", "可重複模板"]
+      },
+      {
+        id: "music",
+        title: "吉他／音樂",
+        share: 25,
+        hours: 2.5,
+        colorClass: "music",
+        goal: "慢慢變成有音樂底子、能伴奏、能 jam 的人。",
+        tasks: ["和弦進行", "節奏 groove", "funk / blues / pop 伴奏", "耳朵訓練", "簡單即興", "jam 歌單"],
+        outputs: ["30-60 秒練習錄音", "一個 groove", "一首 jam 歌", "和弦進行筆記"]
+      },
+      {
+        id: "body",
+        title: "健身／身體",
+        share: 20,
+        hours: 2,
+        colorClass: "body",
+        goal: "維持體態、精神、自信、社交與跳舞狀態。",
+        tasks: ["健身 3-4 次", "跳舞保留", "飲食紀錄", "體態紀錄", "睡眠恢復", "下週調整點"],
+        outputs: ["訓練次數", "體重或體態紀錄", "精神狀態分數", "下週調整點"]
+      },
+      {
+        id: "photo",
+        title: "攝影／短影片",
+        share: 15,
+        hours: 1.5,
+        colorClass: "photo",
+        goal: "低壓輸出，讓器材和作品保持流動。",
+        tasks: ["一週一支短影片", "一組舞蹈照片", "商品短片練習", "人像作品", "攝影心得", "IG Reel"],
+        outputs: ["9 張照片精選", "15-30 秒短片", "攝影心得", "拍攝企劃", "修圖前後對照"]
+      },
+      {
+        id: "money",
+        title: "財務／投資",
+        share: 10,
+        hours: 1,
+        colorClass: "money",
+        goal: "控制現金流與風險，不讓盤勢吃掉注意力。",
+        tasks: ["資產淨值更新", "現金流檢查", "投資部位檢討", "是否需要賣器材", "下週可用資金", "風險控管"],
+        outputs: ["本週資產淨值", "現金流狀態", "下週可用資金", "風險提醒", "一個財務決策"]
+      }
+    ];
+
+    let currentWeek = mondayOf(new Date());
+    let state = {};
+
+    const weekStart = document.getElementById("weekStart");
+    const weekLabel = document.getElementById("weekLabel");
+    const toast = document.getElementById("toast");
+
+    function mondayOf(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      d.setDate(diff);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function isoDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function storeKey() {
+      return "deep-work-dashboard:" + isoDate(currentWeek);
+    }
+
+    function defaultState() {
+      const data = { checks: {}, hours: {}, fields: {}, modules: {}, scores: {} };
+      modules.forEach(m => {
+        data.checks[m.id] = false;
+        data.hours[m.id] = "";
+        data.modules[m.id] = {
+          focus: "",
+          output: "",
+          note: "",
+          selectedTasks: {},
+          selectedOutputs: {}
+        };
+        data.scores[m.id] = { done: "", score: "" };
+      });
+      return data;
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(storeKey());
+      state = saved ? JSON.parse(saved) : defaultState();
+      render();
+    }
+
+    function saveState(silent = false) {
+      localStorage.setItem(storeKey(), JSON.stringify(state));
+      if (!silent) showToast("已儲存");
+      renderSummaryOnly();
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 1100);
+    }
+
+    function completionFor(id) {
+      const checked = state.checks[id] ? 35 : 0;
+      const h = parseFloat(state.hours[id]) || 0;
+      const mod = state.modules[id] || {};
+      const hasOutput = mod.output && mod.output.trim() ? 35 : 0;
+      const hourScore = Math.min(30, (h / (modules.find(m => m.id === id).hours || 1)) * 30);
+      return Math.min(100, Math.round(checked + hasOutput + hourScore));
+    }
+
+    function renderAssetGrid() {
+      document.getElementById("assetGrid").innerHTML = modules.map(m => {
+        const pct = completionFor(m.id);
+        return `
+          <div class="asset ${m.colorClass}">
+            <div class="asset-title">${m.title}</div>
+            <strong>${m.share}%</strong>
+            <div class="small">${m.hours} 小時／週</div>
+            <div class="meter"><i style="width:${pct}%"></i></div>
+            <div class="small" style="margin-top:6px">${pct}% 完成</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderQuickList() {
+      document.getElementById("quickList").innerHTML = modules.map(m => `
+        <div class="quick-row ${m.colorClass}">
+          <input type="checkbox" data-check="${m.id}" ${state.checks[m.id] ? "checked" : ""} aria-label="${m.title}">
+          <div>
+            <strong>${m.title}</strong>
+            <div class="small">${m.goal}</div>
+          </div>
+          <input type="number" min="0" step="0.25" data-hour="${m.id}" value="${state.hours[m.id] || ""}" placeholder="小時" aria-label="${m.title} 小時">
+        </div>
+      `).join("");
+    }
+
+    function moduleTemplate(m) {
+      const mod = state.modules[m.id] || {};
+      const taskItems = m.tasks.map(t => `
+        <label class="choice">
+          <input type="checkbox" data-module="${m.id}" data-task="${t}" ${mod.selectedTasks && mod.selectedTasks[t] ? "checked" : ""}>
+          <span>${t}</span>
+        </label>
+      `).join("");
+      const outputItems = m.outputs.map(t => `
+        <label class="choice">
+          <input type="checkbox" data-module="${m.id}" data-output-choice="${t}" ${mod.selectedOutputs && mod.selectedOutputs[t] ? "checked" : ""}>
+          <span>${t}</span>
+        </label>
+      `).join("");
+      return `
+        <section id="${m.id}" class="module-view tab-pane">
+          <section class="panel ${m.colorClass}">
+            <div class="panel-head">
+              <h2>${m.title}</h2>
+              <span class="small">${m.share}% · ${m.hours} 小時／週</span>
+            </div>
+            <div class="module-body">
+              <div class="field">
+                <label>本週主題</label>
+                <input data-module="${m.id}" data-module-field="focus" value="${escapeHtml(mod.focus || "")}" placeholder="這週主要練什麼">
+              </div>
+              <div>
+                <div class="small" style="margin-bottom:8px">練習方向</div>
+                <div class="choice-grid">${taskItems}</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel ${m.colorClass}">
+            <div class="panel-head">
+              <h2>輸出與紀錄</h2>
+              <span class="small">${completionFor(m.id)}% 完成</span>
+            </div>
+            <div class="module-body">
+              <div>
+                <div class="small" style="margin-bottom:8px">本週輸出物</div>
+                <div class="choice-grid">${outputItems}</div>
+              </div>
+              <div class="field">
+                <label>已完成輸出</label>
+                <textarea data-module="${m.id}" data-module-field="output" placeholder="例：完成一份 AI 研究表／錄一段 60 秒 groove／剪一支 20 秒 Reel">${escapeHtml(mod.output || "")}</textarea>
+              </div>
+              <div class="field">
+                <label>筆記</label>
+                <textarea data-module="${m.id}" data-module-field="note">${escapeHtml(mod.note || "")}</textarea>
+              </div>
+            </div>
+          </section>
+        </section>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[ch]);
+    }
+
+    function renderModules() {
+      document.getElementById("moduleRoot").innerHTML = modules.map(moduleTemplate).join("");
+    }
+
+    function renderScores() {
+      document.getElementById("scoreRows").innerHTML = modules.map(m => `
+        <tr>
+          <td>${m.title}</td>
+          <td><input data-score-done="${m.id}" value="${escapeHtml(state.scores[m.id].done || "")}" placeholder="摘要"></td>
+          <td><input type="number" min="1" max="10" data-score="${m.id}" value="${state.scores[m.id].score || ""}"></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderFields() {
+      document.querySelectorAll("[data-save]").forEach(el => {
+        el.value = state.fields[el.dataset.save] || "";
+      });
+    }
+
+    function renderSummaryOnly() {
+      renderAssetGrid();
+      weekLabel.textContent = isoDate(currentWeek);
+    }
+
+    function render() {
+      weekStart.value = isoDate(currentWeek);
+      renderSummaryOnly();
+      renderQuickList();
+      renderModules();
+      renderScores();
+      renderFields();
+      bindDynamicInputs();
+    }
+
+    function bindDynamicInputs() {
+      document.querySelectorAll("[data-check]").forEach(el => {
+        el.addEventListener("change", e => {
+          state.checks[e.target.dataset.check] = e.target.checked;
+          saveState();
+        });
+      });
+      document.querySelectorAll("[data-hour]").forEach(el => {
+        el.addEventListener("input", e => {
+          state.hours[e.target.dataset.hour] = e.target.value;
+          saveState(true);
+        });
+      });
+      document.querySelectorAll("[data-module-field]").forEach(el => {
+        el.addEventListener("input", e => {
+          const id = e.target.dataset.module;
+          state.modules[id][e.target.dataset.moduleField] = e.target.value;
+          saveState(true);
+        });
+      });
+      document.querySelectorAll("[data-task]").forEach(el => {
+        el.addEventListener("change", e => {
+          const id = e.target.dataset.module;
+          state.modules[id].selectedTasks[e.target.dataset.task] = e.target.checked;
+          saveState();
+        });
+      });
+      document.querySelectorAll("[data-output-choice]").forEach(el => {
+        el.addEventListener("change", e => {
+          const id = e.target.dataset.module;
+          state.modules[id].selectedOutputs[e.target.dataset.outputChoice] = e.target.checked;
+          saveState();
+        });
+      });
+      document.querySelectorAll("[data-score-done]").forEach(el => {
+        el.addEventListener("input", e => {
+          state.scores[e.target.dataset.scoreDone].done = e.target.value;
+          saveState(true);
+        });
+      });
+      document.querySelectorAll("[data-score]").forEach(el => {
+        el.addEventListener("input", e => {
+          state.scores[e.target.dataset.score].score = e.target.value;
+          saveState(true);
+        });
+      });
+      document.querySelectorAll("[data-save]").forEach(el => {
+        el.addEventListener("input", e => {
+          state.fields[e.target.dataset.save] = e.target.value;
+          saveState(true);
+        });
+      });
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.tab === id));
+      document.querySelectorAll(".tab-pane").forEach(pane => pane.classList.toggle("active", pane.id === id));
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function markdownSummary() {
+      const lines = [];
+      lines.push(`# 工作外深耕週報 ${isoDate(currentWeek)}`);
+      lines.push("");
+      modules.forEach(m => {
+        const mod = state.modules[m.id];
+        const selectedTasks = Object.keys(mod.selectedTasks || {}).filter(k => mod.selectedTasks[k]).join("、") || "未填";
+        const selectedOutputs = Object.keys(mod.selectedOutputs || {}).filter(k => mod.selectedOutputs[k]).join("、") || "未填";
+        lines.push(`## ${m.title} ${m.share}%`);
+        lines.push(`- 時數：${state.hours[m.id] || 0} / ${m.hours} 小時`);
+        lines.push(`- 完成度：${completionFor(m.id)}%`);
+        lines.push(`- 本週主題：${mod.focus || "未填"}`);
+        lines.push(`- 練習方向：${selectedTasks}`);
+        lines.push(`- 輸出類型：${selectedOutputs}`);
+        lines.push(`- 已完成輸出：${mod.output || "未填"}`);
+        lines.push(`- 筆記：${mod.note || "未填"}`);
+        lines.push("");
+      });
+      lines.push("## 週日複盤");
+      lines.push(`- 最有價值：${state.fields.bestThing || "未填"}`);
+      lines.push(`- 最卡：${state.fields.stuckThing || "未填"}`);
+      lines.push(`- 失衡：${state.fields.imbalance || "未填"}`);
+      lines.push(`- 下週最小行動：\n${state.fields.nextActions || "未填"}`);
+      return lines.join("\n");
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+    });
+
+    weekStart.addEventListener("change", e => {
+      currentWeek = mondayOf(new Date(e.target.value));
+      loadState();
+    });
+
+    document.getElementById("prevWeek").addEventListener("click", () => {
+      currentWeek = addDays(currentWeek, -7);
+      loadState();
+    });
+
+    document.getElementById("nextWeek").addEventListener("click", () => {
+      currentWeek = addDays(currentWeek, 7);
+      loadState();
+    });
+
+    document.getElementById("thisWeek").addEventListener("click", () => {
+      currentWeek = mondayOf(new Date());
+      loadState();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(markdownSummary());
+      showToast("摘要已複製");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([markdownSummary()], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `工作外深耕週報-${isoDate(currentWeek)}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!confirm("清空這一週的紀錄？")) return;
+      localStorage.removeItem(storeKey());
+      loadState();
+      showToast("本週已清空");
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
